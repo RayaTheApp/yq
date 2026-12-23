@@ -15,13 +15,13 @@ type base64Padder struct {
 func (c *base64Padder) pad(buf []byte) (int, error) {
 	pad := strings.Repeat("=", int(4-c.count%4))
 	n, err := strings.NewReader(pad).Read(buf)
-	c.count += uint64(n)
+	c.count += uint64(n) // #nosec G115 -- n is a byte count from Read, never negative
 	return n, err
 }
 
 func (c *base64Padder) Read(buf []byte) (int, error) {
 	n, err := c.Reader.Read(buf)
-	c.count += uint64(n)
+	c.count += uint64(n) // #nosec G115 -- n is a byte count from Read, never negative
 
 	if err == io.EOF && c.count%4 != 0 {
 		return c.pad(buf)
